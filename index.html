@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schnack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFD60A;
+    --yellow-soft: #FFF3B0;
+    --ink: #000;
+    --paper: #fff;
+    --grey: #f1f1ee;
+    --muted: #5c5c57;
+    --danger: #b3261e;
+    --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: var(--font); color: var(--ink); background: var(--grey); font-size: 16px; line-height: 1.45; }
+  [hidden] { display: none !important; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  .auth { min-height: 100vh; background: var(--yellow); display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  .auth-box { width: 100%; max-width: 400px; }
+  .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .logo svg { width: 48px; height: 48px; flex: none; }
+  .logo span { font-weight: 800; font-size: 40px; letter-spacing: -1px; }
+  .slogan { margin: 0 0 24px; font-size: 18px; font-weight: 600; }
+  .card-form { background: var(--paper); border: 3px solid var(--ink); border-radius: 24px 24px 24px 6px; padding: 22px 20px; box-shadow: 6px 6px 0 var(--ink); }
+  .card-form h2 { margin: 0 0 14px; font-size: 22px; font-weight: 800; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+  input[type=text], input[type=email], input[type=password], input[type=search], select {
+    width: 100%; padding: 11px 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); }
+  .btn { border: 2px solid var(--ink); background: var(--ink); color: var(--yellow); font-weight: 800; padding: 11px 18px; border-radius: 999px; cursor: pointer; }
+  .btn:hover { background: #222; }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  .btn.alt { background: var(--paper); color: var(--ink); }
+  .btn.alt:hover { background: var(--yellow-soft); }
+  .btn.small { padding: 6px 14px; font-size: 14px; }
+  .btn.wide { width: 100%; margin-top: 18px; padding: 13px; }
+  .switch { margin: 14px 0 0; text-align: center; font-size: 15px; }
+  .switch button { background: none; border: 0; padding: 0; font-weight: 800; text-decoration: underline; cursor: pointer; }
+  .msg { margin: 12px 0 0; font-size: 14px; font-weight: 600; }
+  .msg.err { color: var(--danger); }
+  .msg.ok { color: #0a5c2b; }
+
+  header.top { background: var(--yellow); border-bottom: 3px solid var(--ink); padding: 12px 16px; position: sticky; top: 0; z-index: 5; }
+  .top-in { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .top .logo { margin: 0; }
+  .top .logo svg { width: 34px; height: 34px; }
+  .top .logo span { font-size: 28px; }
+  .me { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+  main { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab { border: 2px solid var(--ink); background: var(--paper); border-radius: 999px; padding: 8px 16px; font-weight: 600; cursor: pointer; }
+  .tab[aria-selected=true] { background: var(--ink); color: var(--yellow); }
+  .count { display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-size: 13px; font-weight: 800; text-align: center; }
+  .tab[aria-selected=false] .count { border: 1.5px solid var(--ink); }
+  .search { margin-bottom: 14px; }
+  .list { display: grid; gap: 12px; }
+  .person { background: var(--paper); border: 2px solid var(--ink); border-radius: 20px 20px 20px 5px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-weight: 800; flex: none; background: var(--yellow); }
+  .avatar.dark { background: var(--ink); color: var(--yellow); }
+  .who { flex: 1; min-width: 0; }
+  .who strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who small { color: var(--muted); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .tag { font-weight: 600; font-size: 14px; color: var(--muted); }
+  .tag.ok { color: #0a5c2b; }
+  .profbadge { background: var(--ink); color: var(--yellow); border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 800; margin-left: 6px; }
+  .empty { background: var(--paper); border: 2px dashed var(--ink); border-radius: 16px; padding: 22px; text-align: center; color: var(--muted); }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--yellow); padding: 10px 18px; border-radius: 999px; font-weight: 600; z-index: 20; max-width: 90vw; }
+  @media (prefers-reduced-motion: no-preference) { .btn, .tab { transition: background .15s; } }
+</style>
+</head>
+<body>
+
+<section class="auth" id="auth" hidden>
+  <div class="auth-box">
+    <div class="logo">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 8h36a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H22l-10 8v-8H6a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#000"/><rect x="20" y="13" width="8" height="13" rx="4" fill="#FFD60A"/><path d="M16 24a8 8 0 0 0 16 0M24 32v3" fill="none" stroke="#FFD60A" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span class="appname">Schnack</span>
+    </div>
+    <p class="slogan">Parle. Fais des fautes. Progresse.</p>
+
+    <form class="card-form" id="form-login">
+      <h2>Content de te revoir</h2>
+      <label for="l-email">Email</label>
+      <input type="email" id="l-email" autocomplete="email" required>
+      <label for="l-pass">Mot de passe</label>
+      <input type="password" id="l-pass" autocomplete="current-password" required>
+      <button class="btn wide" type="submit">Se connecter</button>
+      <p class="msg" id="l-msg" role="alert"></p>
+      <p class="switch">Pas encore de compte ? <button type="button" id="to-signup">Créer mon compte</button></p>
+    </form>
+
+    <form class="card-form" id="form-signup" hidden>
+      <h2>Rejoins le groupe</h2>
+      <label for="s-prenom">Ton prénom</label>
+      <input type="text" id="s-prenom" autocomplete="given-name" maxlength="30" required>
+      <label for="s-niveau">Ton niveau d'allemand</label>
+      <select id="s-niveau"><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>
+      <label for="s-email">Email</label>
+      <input type="email" id="s-email" autocomplete="email" required>
+      <label for="s-pass">Mot de passe (6 caractères minimum)</label>
+      <input type="password" id="s-pass" autocomplete="new-password" minlength="6" required>
+      <button class="btn wide" type="submit">Créer mon compte</button>
+      <p class="msg" id="s-msg" role="alert"></p>
+      <p class="switch">Déjà un compte ? <button type="button" id="to-login">Me connecter</button></p>
+    </form>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="top-in">
+      <div class="logo">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 8h36a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H22l-10 8v-8H6a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#000"/><rect x="20" y="13" width="8" height="13" rx="4" fill="#FFD60A"/><path d="M16 24a8 8 0 0 0 16 0M24 32v3" fill="none" stroke="#FFD60A" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <span class="appname">Schnack</span>
+      </div>
+      <div class="me">
+        <span id="me-name"></span>
+        <button class="btn alt small" id="logout" type="button">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="eleves" type="button">Élèves</button>
+      <button class="tab" role="tab" data-tab="invitations" type="button">Invitations <span class="count" id="count-inv" hidden>0</span></button>
+      <button class="tab" role="tab" data-tab="amis" type="button">Mes amis</button>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  const cfg = window.APP_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+
+  document.title = cfg.APP_NAME || "Schnack";
+  document.querySelectorAll(".appname").forEach((n) => (n.textContent = cfg.APP_NAME || "Schnack"));
+
+  if (!cfg.SUPABASE_URL || cfg.SUPABASE_URL.indexOf("COLLE_ICI") === 0) {
+    $("auth").hidden = false;
+    $("form-login").innerHTML = '<h2>Presque prêt</h2><p>Ouvre le fichier config.js et colle l\'URL et la clé de ton projet Supabase.</p>';
+    return;
+  }
+
+  const sb = supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  let me = null;
+  let profiles = [];
+  let friendships = [];
+  let tab = "eleves";
+  let query = "";
+
+  function el(tag, props, ...kids) {
+    const e = document.createElement(tag);
+    Object.entries(props || {}).forEach(([k, v]) => {
+      if (k === "class") e.className = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v);
+    });
+    kids.flat().forEach((c) => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); });
+    return e;
+  }
+
+  function toast(text) {
+    const t = el("div", { class: "toast", role: "status" }, text);
+    document.body.append(t);
+    setTimeout(() => t.remove(), 3200);
+  }
+
+  function nice(err) {
+    const m = (err && err.message) || "";
+    if (/Invalid login credentials/i.test(m)) return "Email ou mot de passe incorrect.";
+    if (/already registered/i.test(m)) return "Cet email a déjà un compte. Connecte-toi.";
+    if (/Password should be/i.test(m)) return "Le mot de passe doit avoir au moins 6 caractères.";
+    if (/rate limit/i.test(m)) return "Trop d'essais. Attends une minute et réessaie.";
+    if (/fetch|network/i.test(m)) return "Pas de connexion. Vérifie ton réseau et réessaie.";
+    return "Une erreur est survenue : " + m;
+  }
+
+  function showAuth(which) {
+    $("app").hidden = true;
+    $("auth").hidden = false;
+    $("form-login").hidden = which === "signup";
+    $("form-signup").hidden = which !== "signup";
+  }
+
+  $("to-signup").addEventListener("click", () => showAuth("signup"));
+  $("to-login").addEventListener("click", () => showAuth("login"));
+
+  $("form-login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = $("l-msg"); msg.textContent = ""; msg.className = "msg";
+    const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+    const { data, error } = await sb.auth.signInWithPassword({ email: $("l-email").value.trim(), password: $("l-pass").value });
+    btn.disabled = false;
+    if (error) { msg.textContent = nice(error); msg.classList.add("err"); return; }
+    await enterApp(data.user);
+  });
+
+  $("form-signup").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = $("s-msg"); msg.textContent = ""; msg.className = "msg";
+    const prenom = $("s-prenom").value.trim();
+    if (!prenom) { msg.textContent = "Écris ton prénom."; msg.classList.add("err"); return; }
+    const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+    const { data, error } = await sb.auth.signUp({
+      email: $("s-email").value.trim(),
+      password: $("s-pass").value,
+      options: { data: { prenom: prenom, niveau: $("s-niveau").value } }
+    });
+    btn.disabled = false;
+    if (error) { msg.textContent = nice(error); msg.classList.add("err"); return; }
+    if (!data.session) { msg.textContent = "Compte créé. Confirme ton email puis connecte-toi."; msg.classList.add("ok"); return; }
+    await enterApp(data.user);
+  });
+
+  $("logout").addEventListener("click", async () => {
+    await sb.auth.signOut();
+    me = null;
+    showAuth("login");
+  });
+
+  document.querySelectorAll(".tab").forEach((b) =>
+    b.addEventListener("click", async () => { tab = b.dataset.tab; await loadData(); render(); })
+  );
+
+  async function enterApp(user) {
+    const { data, error } = await sb.from("profiles").select("*").eq("id", user.id).single();
+    if (error || !data) { toast("Impossible de charger ton profil. Réessaie."); return; }
+    me = data;
+    $("auth").hidden = true;
+    $("app").hidden = false;
+    $("me-name").textContent = me.prenom;
+    await loadData();
+    render();
+  }
+
+  async function loadData() {
+    const [p, f] = await Promise.all([
+      sb.from("profiles").select("id, prenom, niveau, role").order("prenom"),
+      sb.from("friendships").select("*")
+    ]);
+    if (p.error || f.error) { toast("Chargement impossible. Vérifie ta connexion."); return; }
+    profiles = p.data;
+    friendships = f.data;
+  }
+
+  function relationWith(otherId) {
+    return friendships.find((f) =>
+      (f.requester === me.id && f.addressee === otherId) || (f.addressee === me.id && f.requester === otherId));
+  }
+
+  function avatar(p, i) {
+    return el("div", { class: "avatar" + (i % 2 ? " dark" : ""), "aria-hidden": "true" }, (p.prenom || "?").slice(0, 1).toUpperCase());
+  }
+
+  function personRow(p, i, actions) {
+    const name = el("strong", {}, p.prenom, p.role === "prof" ? el("span", { class: "profbadge" }, "Prof") : null);
+    return el("div", { class: "person" }, avatar(p, i), el("div", { class: "who" }, name, el("small", {}, "Niveau " + p.niveau)), el("div", { class: "actions" }, actions));
+  }
+
+  async function invite(otherId, btn) {
+    btn.disabled = true;
+    const { error } = await sb.from("friendships").insert({ requester: me.id, addressee: otherId });
+    if (error) { btn.disabled = false; toast("Invitation impossible : " + error.message); return; }
+    toast("Invitation envoyée");
+    await loadData(); render();
+  }
+
+  async function answer(id, status, btn) {
+    btn.disabled = true;
+    const { error } = await sb.from("friendships").update({ status: status }).eq("id", id);
+    if (error) { btn.disabled = false; toast("Action impossible : " + error.message); return; }
+    toast(status === "accepted" ? "Vous êtes amis" : "Invitation refusée");
+    await loadData(); render();
+  }
+
+  function actionsFor(p) {
+    const f = relationWith(p.id);
+    if (!f) {
+      const b = el("button", { class: "btn small", type: "button" }, "Inviter");
+      b.addEventListener("click", () => invite(p.id, b));
+      return [b];
+    }
+    if (f.status === "accepted") return [el("span", { class: "tag ok" }, "Ami")];
+    if (f.status === "pending" && f.requester === me.id) return [el("span", { class: "tag" }, "Invitation envoyée")];
+    if (f.status === "pending") return incomingButtons(f);
+    if (f.status === "declined" && f.addressee === me.id) {
+      const b = el("button", { class: "btn small", type: "button" }, "Accepter finalement");
+      b.addEventListener("click", () => answer(f.id, "accepted", b));
+      return [b];
+    }
+    return [el("span", { class: "tag" }, "Pas disponible")];
+  }
+
+  function incomingButtons(f) {
+    const ok = el("button", { class: "btn small", type: "button" }, "Accepter");
+    const no = el("button", { class: "btn alt small", type: "button" }, "Refuser");
+    ok.addEventListener("click", () => answer(f.id, "accepted", ok));
+    no.addEventListener("click", () => answer(f.id, "declined", no));
+    return [ok, no];
+  }
+
+  function byId(id) { return profiles.find((p) => p.id === id); }
+
+  function render() {
+    document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+    const incoming = friendships.filter((f) => f.status === "pending" && f.addressee === me.id);
+    const cnt = $("count-inv");
+    cnt.hidden = incoming.length === 0;
+    cnt.textContent = incoming.length;
+
+    const view = $("view");
+    view.replaceChildren();
+
+    if (tab === "eleves") {
+      const s = el("input", { type: "search", class: "search", placeholder: "Chercher un prénom", "aria-label": "Chercher un prénom", value: query });
+      s.addEventListener("input", () => { query = s.value; renderList(list); });
+      const list = el("div", { class: "list" });
+      view.append(s, list);
+      renderList(list);
+      return;
+    }
+
+    const list = el("div", { class: "list" });
+    view.append(list);
+
+    if (tab === "invitations") {
+      if (!incoming.length) { list.append(el("div", { class: "empty" }, "Aucune invitation pour l'instant. Invite quelqu'un depuis l'onglet Élèves.")); return; }
+      incoming.forEach((f, i) => { const p = byId(f.requester); if (p) list.append(personRow(p, i, incomingButtons(f))); });
+      return;
+    }
+
+    const friends = friendships.filter((f) => f.status === "accepted").map((f) => byId(f.requester === me.id ? f.addressee : f.requester)).filter(Boolean);
+    if (!friends.length) { list.append(el("div", { class: "empty" }, "Tu n'as pas encore d'amis ici. Invite quelqu'un depuis l'onglet Élèves.")); return; }
+    friends.forEach((p, i) => list.append(personRow(p, i, [el("span", { class: "tag ok" }, "Ami")])));
+  }
+
+  function renderList(list) {
+    list.replaceChildren();
+    const q = query.trim().toLowerCase();
+    const others = profiles.filter((p) => p.id !== me.id && (!q || p.prenom.toLowerCase().includes(q)));
+    if (!others.length) {
+      list.append(el("div", { class: "empty" }, q ? "Personne ne correspond à cette recherche." : "Tu es le premier ici. Partage le lien avec tes camarades pour qu'ils te rejoignent."));
+      return;
+    }
+    others.forEach((p, i) => list.append(personRow(p, i, actionsFor(p))));
+  }
+
+  (async function boot() {
+    const { data } = await sb.auth.getSession();
+    if (data.session) await enterApp(data.session.user);
+    else showAuth("login");
+  })();
+})();
+</script>
+</body>
+</html>
